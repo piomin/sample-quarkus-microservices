@@ -20,6 +20,14 @@ jobs:
       image: ubuntu-2204:current
     steps:
       - checkout
+      - run:
+          name: Install Temurin JDK 25
+          command: |
+            curl -fsSL "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" -o /tmp/jdk25.tar.gz
+            sudo mkdir -p /opt/java/jdk25
+            sudo tar -xzf /tmp/jdk25.tar.gz -C /opt/java/jdk25 --strip-components=1
+            echo 'export JAVA_HOME=/opt/java/jdk25' >> $BASH_ENV
+            echo 'export PATH=$JAVA_HOME/bin:$PATH' >> $BASH_ENV
       - docker/install_docker_compose
       - maven/with_cache:
           steps:
