@@ -12,9 +12,9 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Path("/departments")
@@ -41,14 +41,14 @@ public class DepartmentController {
     }
 
     @GET
-    public Set<Department> findAll() {
+    public Collection<Department> findAll() {
         Log.info("Department find");
         return repository.findAll();
     }
 
     @Path("/organization/{organizationId}")
     @GET
-    public Set<Department> findByOrganization(@PathParam("organizationId") Long organizationId) {
+    public Collection<Department> findByOrganization(@PathParam("organizationId") Long organizationId) {
         Log.infof("Department find: organizationId=%d", organizationId);
         return repository.findByOrganization(organizationId);
     }
@@ -56,9 +56,9 @@ public class DepartmentController {
     @Path("/organization/{organizationId}/with-employees")
     @GET
     @RunOnVirtualThread
-    public Set<Department> findByOrganizationWithEmployees(@PathParam("organizationId") Long organizationId) {
+    public Collection<Department> findByOrganizationWithEmployees(@PathParam("organizationId") Long organizationId) {
         Log.infof("Department find: organizationId=%d", organizationId);
-        Set<Department> departments = repository.findByOrganization(organizationId);
+        Collection<Department> departments = repository.findByOrganization(organizationId);
         if (departments.isEmpty()) {
             return departments;
         }
