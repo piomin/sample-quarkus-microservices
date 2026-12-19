@@ -69,6 +69,33 @@ public class EmployeeControllerTests {
     }
 
     @Test
+    public void testFindByDepartments() {
+        given().queryParam("ids", "1,2")
+                .when().get("/employees/departments")
+                .then().statusCode(200).body(notNullValue());
+    }
+
+    @Test
+    public void testFindByDepartmentsMissingIds() {
+        given().when().get("/employees/departments")
+                .then().statusCode(200).body(equalTo("[]"));
+    }
+
+    @Test
+    public void testFindByDepartmentsBlankIds() {
+        given().queryParam("ids", "")
+                .when().get("/employees/departments")
+                .then().statusCode(200).body(equalTo("[]"));
+    }
+
+    @Test
+    public void testFindByDepartmentsMalformedIds() {
+        given().queryParam("ids", "1,,abc, 2")
+                .when().get("/employees/departments")
+                .then().statusCode(200).body(notNullValue());
+    }
+
+    @Test
     public void testConcurrentAddProducesUniqueIds() throws InterruptedException {
         int threadCount = 10;
         List<Long> ids = new CopyOnWriteArrayList<>();
