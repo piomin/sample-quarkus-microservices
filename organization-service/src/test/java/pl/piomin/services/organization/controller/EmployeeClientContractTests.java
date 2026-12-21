@@ -16,10 +16,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import pl.piomin.services.organization.client.EmployeeClient;
 import pl.piomin.services.organization.model.Employee;
-import pl.piomin.services.organization.wiremock.PactConsumerTestBase;
-import pl.piomin.services.organization.wiremock.PactMockServer;
-import pl.piomin.services.organization.wiremock.PactMockServerWorkaround;
-import pl.piomin.services.organization.wiremock.WireMockQuarkusTestResource;
+import pl.piomin.services.pact.support.PactConsumerTestBase;
+import au.com.dius.pact.consumer.MockServer;
+import pl.piomin.services.pact.support.WireMockQuarkusTestResource;
 
 import java.net.URI;
 import java.util.List;
@@ -29,7 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @ExtendWith(PactConsumerTestExt.class)
-@ExtendWith(PactMockServerWorkaround.class)
 @MockServerConfig(port = "0")
 @QuarkusTestResource(WireMockQuarkusTestResource.class)
 public class EmployeeClientContractTests extends PactConsumerTestBase {
@@ -55,7 +53,7 @@ public class EmployeeClientContractTests extends PactConsumerTestBase {
 
     @Test
     @PactTestFor(providerName = "employee-service", pactVersion = PactSpecVersion.V4)
-    public void verifyFindByOrganizationPact(final PactMockServer mockServer) {
+    public void verifyFindByOrganizationPact(final MockServer mockServer) {
         System.out.println(mockServer.getUrl());
         EmployeeClient client = RestClientBuilder.newBuilder()
                 .baseUri(URI.create(mockServer.getUrl()))

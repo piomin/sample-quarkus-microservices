@@ -1,4 +1,4 @@
-package pl.piomin.services.department.wiremock;
+package pl.piomin.services.pact.support;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
@@ -17,9 +17,9 @@ public class PactConsumerTestBase {
         configureFor(new WireMock(this.wiremock));
     }
 
-    protected void forwardToPactServer(final PactMockServer wrapper) {
+    protected void forwardToPactServer(final String pactMockServerUrl) {
         wiremock.resetAll();
-        stubFor(any(anyUrl()).atPriority(1).willReturn(aResponse().proxiedFrom(wrapper.getUrl())));
+        stubFor(any(anyUrl()).atPriority(1).willReturn(aResponse().proxiedFrom(pactMockServerUrl)));
     }
 
 }

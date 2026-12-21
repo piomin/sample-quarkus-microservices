@@ -99,6 +99,13 @@
             <version>3.13.3</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>pl.piomin.services</groupId>
+            <artifactId>pact-test-support</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <profiles>

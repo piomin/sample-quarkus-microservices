@@ -1,4 +1,4 @@
-package pl.piomin.services.department.wiremock;
+package pl.piomin.services.pact.support;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
