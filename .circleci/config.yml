@@ -8,12 +8,15 @@ jobs:
       - checkout
       - git-shallow-clone/checkout_advanced:
           clone_options: '--filter=blob:none'
+      - attach_workspace:
+          at: .
       - run:
           name: "Git fetch"
           command: git fetch --no-filter --refetch
       - run:
           name: Analyze on SonarCloud
-          command: mvn verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -DskipTests -Dquarkus.container-image.build=false
+          # Tests are not re-run here: compiled classes and Jacoco reports come from the build job workspace
+          command: mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.coverage.jacoco.xmlReportPaths='**/target/site/jacoco/jacoco.xml'
   build:
     executor:
       name: docker/machine
@@ -42,6 +45,10 @@ jobs:
             - run:
                 name: Run Tests
                 command: mvn package pact:publish -Dquarkus.container-image.build=false
+      - persist_to_workspace:
+          root: .
+          paths:
+            - '*/target'
 
 executors:
   machine:
@@ -62,3 +69,5 @@ workflows:
       - build
       - analyze:
           context: SonarCloud
+          requires:
+            - build
