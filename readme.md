@@ -23,6 +23,10 @@ Three independent Quarkus microservices, each a Maven module:
 | `department-service` | 8090 | Calls `employee-service` via a Quarkus REST client |
 | `organization-service` | 8100 | Calls both `department-service` and `employee-service` via REST clients |
 
+### Known Simplifications
+
+- `employee-service` deliberately performs no referential-integrity validation: `POST /employees` accepts any `departmentId` / `organizationId` without checking that they exist in `department-service` / `organization-service`. This is a sample simplification, not an oversight, and keeps `employee-service` free of dependencies on the other services.
+
 ### Contract Testing
 
 - **Pact** — consumer/provider contract tests (`*ContractTests.java`) use `quarkus-pact-consumer` and `quarkus-pact-provider`. A local Pact Broker can be started with `docker-compose up pact-broker` (depends on the `postgres` service). The broker URL is `http://localhost:9292`.
