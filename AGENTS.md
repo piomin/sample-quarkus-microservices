@@ -51,6 +51,10 @@ Always verify a change compiles/builds with `mvn -pl <changed-service> -am clean
 - **Renovate** (`renovate.json`) manages dependency version bumps (Quarkus, Surefire/Failsafe, Maven plugins) via automated PRs — prefer letting Renovate handle routine version bumps rather than hand-editing `<*.version>` properties, unless specifically asked to upgrade something.
 - GitHub Actions workflows under `.github/workflows/` (`opencode.yml`, `opencode-review.yml`, `opencode-review-trigger.yml`) integrate OpenCode-based automation (e.g. AI-assisted PR review) — see those files for the exact triggers/steps.
 
+## Known Simplifications (Intentional)
+
+- `employee-service` does **no referential-integrity validation**: `POST /employees` accepts any `departmentId`/`organizationId` without verifying they exist. This is a deliberate sample simplification (see issue #265). Do not add cross-service calls from `employee-service` to "fix" it without explicit instruction.
+
 ## Critical Restrictions
 
 - **Never commit `target/` directories** or any other build output — they're Maven-generated and must stay untracked.

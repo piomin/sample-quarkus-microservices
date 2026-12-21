@@ -11,7 +11,10 @@ import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.InjectMock;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
+import jakarta.ws.rs.InternalServerErrorException;
 import org.junit.jupiter.api.BeforeEach;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import pl.piomin.services.department.client.EmployeeClient;
@@ -48,6 +51,12 @@ public class DepartmentContractTests {
     @RestClient
     @InjectMock
     EmployeeClient employeeClient;
+
+    @State("employeeServiceUnavailable")
+    void employeeServiceUnavailable() {
+        Mockito.when(employeeClient.findByDepartments(ArgumentMatchers.anyString()))
+                .thenThrow(new InternalServerErrorException("employee-service unavailable"));
+    }
 
     @State("findByOrganizationWithEmployees")
     void findByOrganizationWithEmployees() {
