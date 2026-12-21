@@ -20,6 +20,7 @@ import pl.piomin.services.organization.wiremock.PactMockServer;
 import pl.piomin.services.organization.wiremock.PactMockServerWorkaround;
 import pl.piomin.services.organization.wiremock.WireMockQuarkusTestResource;
 
+import jakarta.ws.rs.WebApplicationException;
 import java.net.URI;
 import java.util.List;
 
@@ -67,8 +68,31 @@ public class DepartmentClientContractTests {
                 .toPact(V4Pact.class);
     }
 
+    @Pact(provider = "department-service", consumer = "organization-service")
+    public V4Pact callFindByOrganizationWithEmployeesFailure(PactDslWithProvider builder) {
+        return builder
+                .given("employeeServiceUnavailable")
+                   .uponReceiving("findByOrganizationWithEmployeesWhenEmployeeServiceFails")
+                      .path("/departments/organization/1/with-employees")
+                      .method("GET")
+                   .willRespondWith()
+                      .status(500)
+                .toPact(V4Pact.class);
+    }
+
     @Test
-    @PactTestFor(providerName = "department-service", pactVersion = PactSpecVersion.V4)
+    @PactTestFor(providerName = "department-service", pactMethod = "callFindByOrganizationWithEmployeesFailure", pactVersion = PactSpecVersion.V4)
+    public void verifyFindByOrganizationWithEmployeesFailurePact(final PactMockServer mockServer) {
+        DepartmentClient client = RestClientBuilder.newBuilder()
+                .baseUri(URI.create(mockServer.getUrl()))
+                .build(DepartmentClient.class);
+        WebApplicationException e = assertThrows(WebApplicationException.class,
+                () -> client.findByOrganizationWithEmployees(1L));
+        assertEquals(500, e.getResponse().getStatus());
+    }
+
+    @Test
+    @PactTestFor(providerName = "department-service", pactMethod = "callFindDepartment", pactVersion = PactSpecVersion.V4)
     public void verifyFindByOrganizationPact(final PactMockServer mockServer) {
         DepartmentClient client = RestClientBuilder.newBuilder()
                 .baseUri(URI.create(mockServer.getUrl()))
