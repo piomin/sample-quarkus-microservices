@@ -54,7 +54,7 @@ public class DepartmentContractTests {
 
     @State("employeeServiceUnavailable")
     void employeeServiceUnavailable() {
-        Mockito.when(employeeClient.findByDepartment(ArgumentMatchers.anyLong()))
+        Mockito.when(employeeClient.findByDepartments(ArgumentMatchers.anyString()))
                 .thenThrow(new InternalServerErrorException("employee-service unavailable"));
     }
 

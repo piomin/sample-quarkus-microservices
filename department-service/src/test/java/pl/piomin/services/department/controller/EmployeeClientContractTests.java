@@ -16,9 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import pl.piomin.services.department.client.EmployeeClient;
 import pl.piomin.services.department.model.Employee;
-import pl.piomin.services.department.wiremock.PactMockServer;
-import pl.piomin.services.department.wiremock.PactMockServerWorkaround;
-import pl.piomin.services.department.wiremock.WireMockQuarkusTestResource;
+import au.com.dius.pact.consumer.MockServer;
+import pl.piomin.services.pact.support.WireMockQuarkusTestResource;
 
 import java.net.URI;
 import java.util.List;
@@ -28,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @QuarkusTest
 @ExtendWith(PactConsumerTestExt.class)
-@ExtendWith(PactMockServerWorkaround.class)
 @MockServerConfig(port = "0")
 @QuarkusTestResource(WireMockQuarkusTestResource.class)
 public class EmployeeClientContractTests {
@@ -51,8 +49,8 @@ public class EmployeeClientContractTests {
     }
 
     @Test
-    @PactTestFor(providerName = "employee-service", pactVersion = PactSpecVersion.V4)
-    public void verifyFindDepartmentPact(final PactMockServer mockServer) {
+    @PactTestFor(providerName = "employee-service", pactVersion = PactSpecVersion.V4, pactMethod = "callFindDepartment")
+    public void verifyFindDepartmentPact(final MockServer mockServer) {
         System.out.println(mockServer.getUrl());
         EmployeeClient client = RestClientBuilder.newBuilder()
                 .baseUri(URI.create(mockServer.getUrl()))
@@ -62,5 +60,39 @@ public class EmployeeClientContractTests {
         assertNotNull(employees);
         assertTrue(employees.size() > 0);
         assertNotNull(employees.get(0).id());
+    }
+
+    @Pact(provider = "employee-service", consumer = "department-service")
+    public V4Pact callFindDepartments(PactDslWithProvider builder) {
+        DslPart body = PactDslJsonArray.arrayEachLike()
+                .integerType("id")
+                .integerType("departmentId")
+                .stringType("name")
+                .stringType("position")
+                .numberType("age")
+                .closeObject();
+        return builder.given("findByDepartments")
+                .uponReceiving("findByDepartments")
+                    .path("/employees/departments")
+                    .query("ids=1,2")
+                    .method("GET")
+                .willRespondWith()
+                    .status(200)
+                    .body(body).toPact(V4Pact.class);
+    }
+
+    @Test
+    @PactTestFor(providerName = "employee-service", pactVersion = PactSpecVersion.V4, pactMethod = "callFindDepartments")
+    public void verifyFindDepartmentsPact(final MockServer mockServer) {
+        System.out.println(mockServer.getUrl());
+        EmployeeClient client = RestClientBuilder.newBuilder()
+                .baseUri(URI.create(mockServer.getUrl()))
+                .build(EmployeeClient.class);
+        List<Employee> employees = client.findByDepartments("1,2");
+        System.out.println(employees);
+        assertNotNull(employees);
+        assertTrue(employees.size() > 0);
+        assertNotNull(employees.get(0).id());
+        assertNotNull(employees.get(0).departmentId());
     }
 }

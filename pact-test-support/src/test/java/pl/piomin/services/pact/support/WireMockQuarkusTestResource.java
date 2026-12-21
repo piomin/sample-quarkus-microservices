@@ -1,14 +1,14 @@
-package pl.piomin.services.organization.wiremock;
+package pl.piomin.services.pact.support;
 
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.common.Notifier;
+import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
+import org.jboss.logging.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import org.jboss.logging.Logger;
-import com.github.tomakehurst.wiremock.WireMockServer;
-import com.github.tomakehurst.wiremock.common.Notifier;
-import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
 public class WireMockQuarkusTestResource implements QuarkusTestResourceLifecycleManager {
     private static final Logger LOGGER = Logger.getLogger(WireMockQuarkusTestResource.class);
@@ -23,8 +23,6 @@ public class WireMockQuarkusTestResource implements QuarkusTestResourceLifecycle
                 .dynamicPort()
                 .notifier(createNotifier(true)));
         this.wireMockServer.start();
-
-        result.put("quarkus.rest-client.farmer-api.url", wireMockServer.baseUrl()/* + "/someBasePath"*/);
 
         return result;
     }
@@ -44,8 +42,7 @@ public class WireMockQuarkusTestResource implements QuarkusTestResourceLifecycle
     }
 
     private static Notifier createNotifier(final boolean verbose) {
-        // I like the emojis, It is easier for me to distinguish the different logs.
-        final String prefix = "\uD83C\uDF44 [WireMock] ";
+        final String prefix = "[WireMock] ";
         return new Notifier() {
 
             @Override

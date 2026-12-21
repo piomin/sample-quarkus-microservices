@@ -2,6 +2,7 @@ package pl.piomin.services.employee.repository;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
@@ -50,6 +51,12 @@ public class EmployeeRepository {
     public Collection<Employee> findByOrganization(Long organizationId) {
         return employees.values().stream()
                 .filter(a -> a.getOrganizationId().equals(organizationId))
+                .collect(Collectors.toList());
+    }
+
+    public Collection<Employee> findByDepartments(Set<Long> departmentIds) {
+        return employees.values().stream()
+                .filter(a -> departmentIds.contains(a.getDepartmentId()))
                 .collect(Collectors.toList());
     }
 

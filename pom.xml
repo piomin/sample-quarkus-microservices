@@ -11,7 +11,7 @@
         <sonar.organization>piomin</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <java.version>25</java.version>
-        <surefire-plugin.version>3.5.5</surefire-plugin.version>
+        <surefire-plugin.version>3.7.0</surefire-plugin.version>
         <quarkus.version>4.0.2</quarkus.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>${java.version}</maven.compiler.source>
@@ -19,6 +19,7 @@
     </properties>
 
     <modules>
+        <module>pact-test-support</module>
         <module>organization-service</module>
         <module>department-service</module>
         <module>employee-service</module>
