@@ -6,6 +6,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 import org.instancio.Instancio;
+import org.instancio.Select;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import pl.piomin.services.department.model.Employee;
 import pl.piomin.services.department.repository.DepartmentRepository;
 
 import jakarta.inject.Inject;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -28,10 +30,12 @@ import java.util.stream.Collectors;
 import static io.restassured.RestAssured.given;
 import static io.restassured.RestAssured.when;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.everyItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 
 @QuarkusTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -82,7 +86,7 @@ public class DepartmentControllerTests {
     @Test
     public void testAddIgnoresClientSuppliedEmployees() {
         Department department = new Department(1L, "Test6");
-        department.setEmployees(List.of(new Employee(999L, "fabricated", 30, "Fake Position")));
+        department.setEmployees(List.of(new Employee(999L, 1L, "fabricated", 30, "Fake Position")));
 
         Response response = given().contentType(ContentType.JSON).body(department)
                 .when().post("/departments");
@@ -107,12 +111,18 @@ public class DepartmentControllerTests {
 
     @Test
     void findByOrganizationWithEmployees() {
-        Mockito.when(employeeClient.findByDepartment(anyLong()))
-                .thenReturn(Instancio.ofList(Employee.class).size(10).create());
+        Mockito.when(employeeClient.findByDepartments(anyString())).thenAnswer(invocation ->
+                Arrays.stream(invocation.getArgument(0, String.class).split(","))
+                        .map(Long::valueOf)
+                        .flatMap(departmentId -> Instancio.ofList(Employee.class)
+                                .size(2)
+                                .set(Select.field(Employee.class, "departmentId"), departmentId)
+                                .create().stream())
+                        .toList());
         when().get("/departments/organization/{organizationId}/with-employees", 1L).then()
                 .statusCode(200)
                 .body("size()", notNullValue())
-                .body("employees[0].size()", is(10));
+                .body("employees*.size()", everyItem(is(2)));
     }
 
     @Test
